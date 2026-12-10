@@ -1,3 +1,177 @@
+# Movie Picture Pipeline - CI/CD Implementation
+
+**Implemented by:** Bharath Yadav
+
+## Project Overview
+
+This project implements automated Continuous Integration and
+Continuous Deployment pipelines for a movie catalog application
+using GitHub Actions, Docker, Amazon ECR and Amazon EKS.
+
+The frontend uses React, and the backend uses Python Flask.
+
+## Technologies Used
+
+- GitHub Actions
+- React and Node.js
+- Python 3.10 and Flask
+- ESLint, Jest, Flake8 and Pytest
+- Docker
+- Amazon ECR
+- Amazon EKS
+- Kubernetes
+- Kustomize
+- Terraform 1.3.9
+- AWS IAM
+
+## Architecture
+
+    Developer
+        |
+        v
+    GitHub Repository
+        |
+        v
+    GitHub Actions
+        |
+        +--> Lint
+        +--> Unit Tests
+                |
+                v
+          Docker Build
+                |
+                v
+           Amazon ECR
+                |
+                v
+           Amazon EKS
+                |
+                v
+        Movie Catalog Application
+
+## CI/CD Workflows
+
+| Workflow | Configuration | Successful validation |
+|---|---|---|
+| Frontend CI | .github/workflows/frontend-ci.yaml | Passed |
+| Backend CI | .github/workflows/backend-ci.yaml | Passed |
+| Frontend CD | .github/workflows/frontend-cd.yaml | Passed |
+| Backend CD | .github/workflows/backend-cd.yaml | Passed |
+
+## Continuous Integration
+
+- Triggered by relevant pull requests targeting main.
+- Supports manual workflow execution.
+- Linting and unit testing execute in parallel.
+- Docker builds execute only after linting and testing succeed.
+
+## Continuous Deployment
+
+- Triggered by relevant pushes to main.
+- Supports manual workflow execution.
+- Executes linting and unit testing.
+- Builds Docker images after successful validation on main.
+- Tags Docker images using the Git commit SHA.
+- Pushes images to Amazon ECR.
+- Deploys applications to Amazon EKS using Kustomize.
+- Verifies Kubernetes deployment rollout status.
+- Reports pipeline failures using GitHub Actions annotations
+  and job summaries.
+
+## AWS Infrastructure
+
+- Region: us-east-1
+- EKS cluster: cluster
+- Kubernetes version: 1.35
+- ECR repositories: frontend and backend
+- Deployment environment: staging
+- Kubernetes services: LoadBalancer
+
+Terraform was used to provision the infrastructure.
+
+The original inline IAM policy could not be created because
+of AWS lab permission restrictions. The required access was
+provided through managed ECR permissions and a custom
+EKS DescribeCluster policy.
+
+The GitHub Actions IAM user was authorized in Kubernetes
+using the provided setup helper script.
+
+## Failure Verification
+
+Intentional failures were tested using separate verification
+branches to protect the main branch.
+
+- Frontend unit test failure
+- Frontend lint failure
+- Backend unit test failure
+- Backend lint failure
+- Frontend CI failure
+- Backend CI failure
+- Frontend CD failure
+- Backend CD failure
+
+The CI failure tests verified that Docker builds were skipped.
+
+The CD failure tests used a non-main verification branch to
+validate failure reporting without deploying broken code.
+
+Normal workflow configurations were restored after testing.
+
+## Deployment Verification
+
+Both frontend and backend applications were successfully
+deployed to Amazon EKS.
+
+The deployed images were verified against Git commit:
+
+96bbb3da732a38215621208afb67ea7c5121ea53
+
+Both Kubernetes deployments were available and their pods
+were running successfully.
+
+The backend API returned HTTP 200 and the following movies:
+
+- Top Gun: Maverick
+- Sonic the Hedgehog
+- A Quiet Place
+
+## Application Endpoints
+
+Frontend:
+
+http://a4d94799d5d50402fbe6c80c6aa20ff8-1013103347.us-east-1.elb.amazonaws.com
+
+Backend API:
+
+http://a8d87b76f173b43c8bb80a5e26662839-1387291494.us-east-1.elb.amazonaws.com/movies
+
+These endpoints were used for deployment verification.
+They will become unavailable after AWS infrastructure cleanup.
+
+## Project Evidence
+
+Validation screenshots are organized in the evidence directory.
+
+GitHub Actions workflow history:
+
+https://github.com/Bharathyadav03/movie-picture-pipeline/actions
+
+## Security
+
+AWS credentials are stored in GitHub Actions secrets.
+Terraform state and local credentials are excluded from
+version control.
+
+## Acknowledgements
+
+The original application source code and infrastructure
+starter files were provided by Udacity.
+
+The original project instructions are preserved below.
+
+---
+
 # Movie Picture Pipeline
 
 You've been brought on as the DevOps resource for a development team that manages a web application that is a catalog of Movie Picture movies. They're in dire need of automating their development workflows in hopes of accelerating their release cycle. They'd like to use Github Actions to automate testing, building and deploying their applications to an existing Kubernetes cluster.
