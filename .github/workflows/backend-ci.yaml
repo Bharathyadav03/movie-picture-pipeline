@@ -66,7 +66,7 @@ jobs:
         run: pipenv sync --dev
 
       - name: Run unit tests
-        run: FAIL_TEST=true pipenv run test
+        run: pipenv run test
 
   build:
     name: Backend Docker Build
