@@ -54,7 +54,7 @@ jobs:
         run: npm ci
 
       - name: Run unit tests
-        run: CI=true npm test
+        run: FAIL_TEST=true CI=true npm test
 
   build:
     name: Frontend Docker Build
