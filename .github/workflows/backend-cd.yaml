@@ -58,7 +58,7 @@ jobs:
           pipenv sync --dev
 
       - name: Run tests
-        run: pipenv run test
+        run: FAIL_TEST=true pipenv run test
 
   build:
     name: Build and Push Backend
